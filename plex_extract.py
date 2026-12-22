@@ -13,7 +13,7 @@ Notes:
   * Exits non-zero (writing nothing) if too much of the fetch failed, so a CI job
     never overwrites a good epg with a partial one.
   * Stream URLs in the M3U embed an anonymous token that expires (~6h).
-  * CA and GB playlists carry X-Forwarded-For tags so the player sends it too.
+  * CA, GB, AU and NZ playlists carry X-Forwarded-For tags so the player sends it too.
   * Based on the endpoints used by jgomez177/plex-for-channels.
 """
 import argparse
@@ -42,8 +42,10 @@ FORWARD = {  # X-Forwarded-For per region (same values the original project uses
     "CA": "192.206.151.131",
     "US": "45.50.96.71",
     "GB": "35.178.71.54",
+    "AU": "1.128.0.1",
+    "NZ": "122.56.80.104",
 }
-TAG_PLAYBACK = {"CA", "GB"}  # regions whose M3U entries also carry X-Forwarded-For
+TAG_PLAYBACK = {"CA", "GB", "AU", "NZ"}  # regions whose M3U entries also carry X-Forwarded-For
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36")
 BAD_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
