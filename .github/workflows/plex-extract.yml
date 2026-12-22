@@ -55,7 +55,7 @@ jobs:
           done
           echo "failed=$failed" >> "$GITHUB_OUTPUT"
 
-      - name: Commit playlists
+            - name: Commit playlists
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -66,6 +66,7 @@ jobs:
             exit 0
           fi
           git commit -qm "plex extract $(date -u +%F-%H%M)"
+          git pull --rebase -X theirs
           git push
 
       - name: Report failed regions
