@@ -1,0 +1,5 @@
+#EXTM3U
+#EXTINF:-1,Plex test
+#EXTVLCOPT:http-header=X-Forwarded-For: 192.206.151.131
+#EXTHTTP:{"X-Forwarded-For":"192.206.151.131"}
+https://epg-ipv4.provider.plex.tv/library/parts/647f8d22a2fc3fadb4721685-69a2005ebccf10670e5e498a.m3u8?X-Plex-Token=e7yL_KVDBESzy2r5zmKy&redirectedFromV6=1
