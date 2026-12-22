@@ -13,6 +13,7 @@ Notes:
   * Exits non-zero (writing nothing) if too much of the fetch failed, so a CI job
     never overwrites a good epg with a partial one.
   * Stream URLs in the M3U embed an anonymous token that expires (~6h).
+  * CA and GB playlists carry X-Forwarded-For tags so the player sends it too.
   * Based on the endpoints used by jgomez177/plex-for-channels.
 """
 import argparse
@@ -42,6 +43,7 @@ FORWARD = {  # X-Forwarded-For per region (same values the original project uses
     "US": "45.50.96.71",
     "GB": "35.178.71.54",
 }
+TAG_PLAYBACK = {"CA", "GB"}  # regions whose M3U entries also carry X-Forwarded-For
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36")
 BAD_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
@@ -285,6 +287,10 @@ def main():
 
     # 4. write everything only after the checks pass
     lines = ["#EXTM3U", ""]
+    tags = []
+    if a.region in TAG_PLAYBACK:
+        tags = [f"#EXTVLCOPT:http-header=X-Forwarded-For: {fwd}",
+                f'#EXTHTTP:{{"X-Forwarded-For":"{fwd}"}}']
     for c in channels:
         if not c["key"]:
             continue
@@ -294,7 +300,7 @@ def main():
         if c["call_sign"]:
             info += f' tvg-name="{clean(c["call_sign"])}"'
         info += f' group-title="{clean(c["groups"][0])}",{clean(c["name"])}'
-        lines += [info, f'{API}{c["key"]}?X-Plex-Token={token}', ""]
+        lines += [info, *tags, f'{API}{c["key"]}?X-Plex-Token={token}', ""]
     (out / "playlist.m3u").write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {out / 'playlist.m3u'}")
 
