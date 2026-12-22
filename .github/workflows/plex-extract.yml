@@ -15,7 +15,7 @@ concurrency:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -25,23 +25,41 @@ jobs:
 
       - run: pip install requests
 
-      - name: Generate playlist + EPG
-        timeout-minutes: 15
+      - name: Generate playlists + EPG (one region at a time)
+        id: generate
+        timeout-minutes: 50
         env:
           PYTHONUNBUFFERED: "1"
-        run: python -u plex_extract.py --region clt,CA,GB,US --days 1 --gz -o playlists
-
-      - name: Sanity check
         run: |
-          test -s playlists/playlist.m3u
-          n=$(grep -o "<programme " playlists/epg.xml | wc -l)
-          echo "programmes: $n"
-          test "$n" -ge 5000
+          failed=""
+          for region in GB US CA; do
+            dir="${region,,}"
+            tmp="$RUNNER_TEMP/$dir"
+            mkdir -p "$tmp"
+            echo "::group::$region"
+            if timeout 15m python -u plex_extract.py --region "$region" --days 1 --gz -o "$tmp" \
+              && test -s "$tmp/playlist.m3u" \
+              && n=$(grep -o "<programme " "$tmp/epg.xml" | wc -l) \
+              && echo "$region programmes: $n" \
+              && test "$n" -ge 1000
+            then
+              rm -rf "playlists/$dir"
+              mkdir -p playlists
+              mv "$tmp" "playlists/$dir"
+            else
+              echo "::error::$region failed"
+              failed="$failed $region"
+            fi
+            echo "::endgroup::"
+            sleep 60
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
 
       - name: Commit playlists
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p playlists
           git add playlists
           if git diff --cached --quiet; then
             echo "no changes"
@@ -49,3 +67,9 @@ jobs:
           fi
           git commit -qm "plex extract $(date -u +%F-%H%M)"
           git push
+
+      - name: Report failed regions
+        if: steps.generate.outputs.failed != ''
+        run: |
+          echo "Failed:${{ steps.generate.outputs.failed }}"
+          exit 1
