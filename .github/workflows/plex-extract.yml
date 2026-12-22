@@ -29,7 +29,7 @@ jobs:
         timeout-minutes: 15
         env:
           PYTHONUNBUFFERED: "1"
-        run: python -u plex_extract.py --region clt CA GB US --days 1 --gz -o playlists
+        run: python -u plex_extract.py --region clt,CA,GB,US --days 1 --gz -o playlists
 
       - name: Sanity check
         run: |
