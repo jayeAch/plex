@@ -32,7 +32,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           failed=""
-          for region in GB US CA; do
+          for region in GB US CA NZ AU; do
             dir="${region,,}"
             tmp="$RUNNER_TEMP/$dir"
             mkdir -p "$tmp"
