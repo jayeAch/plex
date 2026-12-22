@@ -38,6 +38,9 @@ FORWARD = {  # X-Forwarded-For per region (same values the original project uses
     "dfw": "76.203.9.148",
     "nyc": "85.254.181.50",
     "la": "76.81.9.69",
+    "CA": "192.206.151.131",
+    "US": "45.50.96.71",
+    "GB": "35.178.71.54",
 }
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36")
